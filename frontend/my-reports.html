@@ -1,0 +1,1357 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10251F">
+    <title>My Reports | FINDORA</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .my-reports-page {
+            max-width: 1150px;
+            margin: 65px auto;
+            padding: 0 24px;
+            min-height: 65vh;
+        }
+
+        .reports-heading h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            color: #10251F;
+            margin-bottom: 10px;
+        }
+
+        .reports-heading p {
+            color: #777;
+            margin-bottom: 35px;
+        }
+
+        .report-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .report-tabs button {
+            padding: 11px 23px;
+            border: 1px solid #d8d8cf;
+            border-radius: 30px;
+            background: white;
+            cursor: pointer;
+            color: #294238;
+            font-weight: 600;
+        }
+
+        .report-tabs button.active {
+            background: #10251F;
+            color: white;
+            border-color: #10251F;
+        }
+
+        .my-report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .my-report-card {
+            background: white;
+            border: 1px solid #e8e8df;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(16,37,31,0.05);
+        }
+
+        .my-report-card > img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .report-no-image {
+            height: 150px;
+            display: grid;
+            place-items: center;
+            background: #eaf0e9;
+            font-size: 48px;
+        }
+
+        .my-report-info {
+            padding: 20px;
+        }
+
+        .report-type,
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            margin-right: 5px;
+        }
+
+        .report-type.lost {
+            background: #fff0e8;
+            color: #b75a29;
+        }
+
+        .report-type.found {
+            background: #e6f2e8;
+            color: #276b3c;
+        }
+
+        .status-badge.active {
+            background: #fff4dc;
+            color: #946200;
+        }
+
+        .status-badge.resolved {
+            background: #dff3e5;
+            color: #21663b;
+        }
+
+        .my-report-info h3 {
+            color: #10251F;
+            margin-bottom: 9px;
+        }
+
+        .my-report-info p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 15px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .report-actions button {
+            flex: 1 1 40%;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+        }
+
+        .edit-btn {
+            background: #e8efe8;
+            color: #10251F;
+        }
+
+        .delete-btn {
+            background: #fff0ed;
+            color: #b43e32;
+        }
+
+        .status-btn {
+            background: #10251F;
+            color: white;
+        }
+
+        .status-btn.reopen {
+            background: #e8efe8;
+            color: #10251F;
+        }
+
+        .report-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* SMART MATCHING */
+
+        .matches-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e8e8df;
+        }
+
+        .matches-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .matches-heading h4 {
+            color: #10251F;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .match-count {
+            background: #e5f1e6;
+            color: #276b3c;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .matches-loading,
+        .no-matches,
+        .matches-error {
+            background: #f6f7f2;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 13px;
+            color: #777;
+            line-height: 1.6;
+        }
+
+        .match-card {
+            border: 1px solid #dce9dc;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 12px;
+            background: #fbfdf9;
+        }
+
+        .match-card-image {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .match-card-no-image {
+            height: 90px;
+            display: grid;
+            place-items: center;
+            background: #eaf0e9;
+            font-size: 34px;
+        }
+
+        .match-card-content {
+            padding: 13px;
+        }
+
+        .match-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .match-type {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .match-type.lost {
+            background: #fff0e8;
+            color: #b75a29;
+        }
+
+        .match-type.found {
+            background: #e6f2e8;
+            color: #276b3c;
+        }
+
+        .match-score {
+            font-size: 13px;
+            font-weight: 800;
+            color: #21663b;
+            white-space: nowrap;
+        }
+
+        .match-card-content h5 {
+            color: #10251F;
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .match-card-content p {
+            font-size: 12px;
+            color: #6f786f;
+            line-height: 1.5;
+            margin-bottom: 7px;
+        }
+
+        .match-reasons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .match-reason {
+            background: #eaf2e8;
+            color: #315d3d;
+            font-size: 10px;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .match-note {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #e5ebe2;
+            font-size: 11px;
+            color: #788278;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+            background: #f6f7f2;
+            border-radius: 18px;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            color: #10251F;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #777;
+            margin-bottom: 22px;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 50px;
+            color: #777;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #55745f;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* NOTIFICATION CENTRE */
+
+        .notification-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .notification-bell {
+            width: 43px;
+            height: 43px;
+            border: 1px solid #dce5dc;
+            border-radius: 50%;
+            background: #f4f7f1;
+            color: #10251F;
+            font-size: 19px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notification-bell:hover {
+            background: #e7efe5;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 20px;
+            background: #c94c3d;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            border: 2px solid white;
+        }
+
+        .notification-count.hidden {
+            display: none;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 52px;
+            right: 0;
+            width: min(360px, calc(100vw - 30px));
+            max-height: 440px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e3e9df;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(16,37,31,0.16);
+            z-index: 10000;
+            color: #10251F;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #edf0e9;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 2;
+        }
+
+        .notification-header h3 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .read-all-btn {
+            border: none;
+            background: transparent;
+            color: #55745f;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-list {
+            padding: 8px;
+        }
+
+        .notification-item {
+            padding: 13px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            background: #f7f9f5;
+            border: 1px solid transparent;
+        }
+
+        .notification-item.unread {
+            background: #edf5ec;
+            border-color: #d9e9d6;
+        }
+
+        .notification-item h4 {
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #10251F;
+        }
+
+        .notification-item p {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #69756b;
+            margin-bottom: 6px;
+        }
+
+        .notification-item small {
+            color: #929b91;
+            font-size: 10px;
+        }
+
+        .notification-item-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .notification-item-actions button {
+            border: none;
+            background: transparent;
+            color: #416d4b;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .notification-empty,
+        .notification-error {
+            text-align: center;
+            padding: 28px 15px;
+            color: #788278;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .edit-modal {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        .edit-modal h2 {
+            color: #10251F;
+            margin-bottom: 20px;
+        }
+
+        .edit-modal label {
+            display: block;
+            color: #294238;
+            font-weight: 600;
+            margin: 14px 0 7px;
+        }
+
+        .edit-modal input,
+        .edit-modal textarea,
+        .edit-modal select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8d8cf;
+            border-radius: 8px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .edit-modal textarea {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #10251F;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eeeeea;
+            color: #294238;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #b43e32;
+        }
+
+        @media(max-width: 650px) {
+            .notification-dropdown {
+                right: -75px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .my-reports-page {
+                margin-top: 35px;
+                padding: 0 16px;
+            }
+
+            .edit-modal {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">FIND<span>ORA.</span></a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="discover.html">Discover</a>
+        <a href="report.html">Report an item</a>
+    </div>
+
+    <div class="nav-actions">
+        <div class="notification-wrapper" id="notificationWrapper">
+            <button
+                class="notification-bell"
+                id="notificationBell"
+                aria-label="Notifications"
+                aria-expanded="false"
+                title="Notifications"
+            >
+                🔔
+                <span class="notification-count hidden" id="notificationCount">0</span>
+            </button>
+
+            <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <button class="read-all-btn" id="readAllButton">
+                        Mark all as read
+                    </button>
+                </div>
+
+                <div class="notification-list" id="notificationList">
+                    <div class="notification-empty">Loading notifications...</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="login-btn" onclick="window.location.href='discover.html'">
+            Dashboard
+        </button>
+    </div>
+</nav>
+
+<main class="my-reports-page">
+    <a href="discover.html" class="back-link">← Back to Discover</a>
+
+    <div class="reports-heading">
+        <span class="section-tag">YOUR ACTIVITY</span>
+        <h1>My Reports</h1>
+        <p>Keep track of everything you've lost or found.</p>
+    </div>
+
+    <div class="report-tabs">
+        <button class="active" data-filter="all">All Reports</button>
+        <button data-filter="lost">Lost Items</button>
+        <button data-filter="found">Found Items</button>
+    </div>
+
+    <div id="reportsContainer">
+        <div class="loading-message">Loading your reports...</div>
+    </div>
+</main>
+
+<div class="modal-overlay" id="editModal">
+    <div class="edit-modal">
+        <h2>Edit Your Report</h2>
+
+        <form id="editForm">
+            <label for="editType">Report Type</label>
+            <select id="editType" required>
+                <option value="lost">Lost Item</option>
+                <option value="found">Found Item</option>
+            </select>
+
+            <label for="editTitle">Item Name</label>
+            <input type="text" id="editTitle" maxlength="150" required>
+
+            <label for="editDescription">Description</label>
+            <textarea id="editDescription" required></textarea>
+
+            <label for="editLocation">Location</label>
+            <input type="text" id="editLocation" maxlength="200" required>
+
+            <label for="editContact">Contact</label>
+            <input type="text" id="editContact" required>
+
+            <p class="message" id="editMessage"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="save-btn" id="saveButton">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <a href="index.html" class="logo">FIND<span>ORA.</span></a>
+    <p>Find what's lost. Reconnect what matters.</p>
+    <span>© 2026 FINDORA. Made with purpose.</span>
+</footer>
+
+<script>
+const API_URL = "http://127.0.0.1:5000/api";
+
+let allReports = [];
+let currentFilter = "all";
+let editingReportId = null;
+
+let notificationRefreshInterval = null;
+let notifications = [];
+let notificationDropdownOpen = false;
+
+/* AUTHENTICATION AND REPORTS */
+
+async function loadMyReports() {
+    const container = document.getElementById("reportsContainer");
+
+    try {
+        const authResponse = await fetch(`${API_URL}/auth/me`, {
+            credentials: "include"
+        });
+
+        if (!authResponse.ok) {
+            throw new Error("Login session not detected. Please log in again.");
+        }
+
+        const userResult = await authResponse.json();
+
+        if (!userResult.success || !userResult.user) {
+            throw new Error("Login session expired. Please log in again.");
+        }
+
+        const response = await fetch(`${API_URL}/my-items`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load your reports.");
+        }
+
+        const data = await response.json();
+
+        allReports = Array.isArray(data)
+            ? data
+            : (data.items || []);
+
+        renderReports();
+
+        loadNotifications();
+
+        if (!notificationRefreshInterval) {
+            notificationRefreshInterval = setInterval(loadNotifications, 30000);
+        }
+
+    } catch (error) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">⚠️</div>
+                <h2>Unable to load reports</h2>
+                <p>${escapeHTML(error.message)}</p>
+                <button class="primary-btn" onclick="loadMyReports()">Try again</button>
+            </div>
+        `;
+
+        if (notificationRefreshInterval) {
+            clearInterval(notificationRefreshInterval);
+            notificationRefreshInterval = null;
+        }
+    }
+}
+
+function renderReports() {
+    const container = document.getElementById("reportsContainer");
+
+    const filteredReports = allReports.filter(report =>
+        currentFilter === "all" || report.item_type === currentFilter
+    );
+
+    if (filteredReports.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h2>No reports found</h2>
+                <p>You haven't submitted any ${currentFilter === "all" ? "" : currentFilter} reports yet.</p>
+                <button class="primary-btn" onclick="window.location.href='report.html'">
+                    Report an Item
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="my-report-grid">
+            ${filteredReports.map(report => {
+                const image = report.images && report.images.length
+                    ? `<img src="${escapeHTML(getImageURL(report.images[0]))}" alt="Item image">`
+                    : `<div class="report-no-image">📦</div>`;
+
+                const date = report.created_at
+                    ? new Date(report.created_at).toLocaleDateString()
+                    : "Date unavailable";
+
+                const status = report.status === "resolved" ? "resolved" : "active";
+
+                const statusLabel = status === "resolved"
+                    ? "✓ Resolved"
+                    : "● Active";
+
+                const statusButton = status === "resolved"
+                    ? `<button class="status-btn reopen" onclick="toggleReportStatus(${Number(report.id)}, 'active')">↩ Mark Active</button>`
+                    : `<button class="status-btn" onclick="toggleReportStatus(${Number(report.id)}, 'resolved')">✓ Mark Resolved</button>`;
+
+                return `
+                    <article class="my-report-card">
+                        ${image}
+
+                        <div class="my-report-info">
+                            <span class="report-type ${report.item_type === "lost" ? "lost" : "found"}">
+                                ${escapeHTML(report.item_type || "Report")}
+                            </span>
+
+                            <span class="status-badge ${status}">
+                                ${statusLabel}
+                            </span>
+
+                            <h3>${escapeHTML(report.title || "Untitled item")}</h3>
+                            <p>${escapeHTML(report.description || "")}</p>
+                            <p><strong>Location:</strong> ${escapeHTML(report.location || "Not specified")}</p>
+                            <p><strong>Contact:</strong> ${escapeHTML(report.contact || "Not specified")}</p>
+                            <p><strong>Report ID:</strong> #${escapeHTML(String(report.id))}</p>
+
+                            <div class="report-date">${escapeHTML(date)}</div>
+
+                            <div class="report-actions">
+                                ${statusButton}
+
+                                <button class="edit-btn" onclick="openEditModal(${Number(report.id)})">
+                                    ✏️ Edit
+                                </button>
+
+                                <button class="delete-btn" onclick="deleteReport(${Number(report.id)})">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+
+                            ${status === "active" ? `
+                                <section class="matches-section">
+                                    <div class="matches-heading">
+                                        <h4>✨ Possible Matches</h4>
+                                        <span class="match-count" id="match-count-${Number(report.id)}">Checking...</span>
+                                    </div>
+                                    <div id="matches-${Number(report.id)}">
+                                        <div class="matches-loading">🔎 Searching for similar ${report.item_type === "lost" ? "found" : "lost"} items...</div>
+                                    </div>
+                                </section>
+                            ` : ""}
+                        </div>
+                    </article>
+                `;
+            }).join("")}
+        </div>
+    `;
+
+    filteredReports
+        .filter(report => report.status !== "resolved")
+        .forEach(report => loadMatches(report.id));
+}
+
+/* SMART MATCHING */
+
+async function loadMatches(reportId) {
+    const matchesContainer = document.getElementById(`matches-${reportId}`);
+    const countElement = document.getElementById(`match-count-${reportId}`);
+
+    if (!matchesContainer) return;
+
+    try {
+        const response = await fetch(`${API_URL}/items/${reportId}/matches`, {
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not check matches.");
+        }
+
+        const matches = Array.isArray(result.matches) ? result.matches : [];
+
+        if (countElement) {
+            countElement.textContent = `${matches.length} found`;
+        }
+
+        if (matches.length === 0) {
+            matchesContainer.innerHTML = `
+                <div class="no-matches">
+                    🔍 No possible matches yet.<br>
+                    We'll keep this report active so it can be matched when another relevant item is reported.
+                </div>
+            `;
+            return;
+        }
+
+        matchesContainer.innerHTML = matches.map(match => {
+            const matchImage = match.images && match.images.length
+                ? `<img class="match-card-image" src="${escapeHTML(getImageURL(match.images[0]))}" alt="Possible matching item">`
+                : `<div class="match-card-no-image">📦</div>`;
+
+            const score = Math.max(0, Math.min(100, Number(match.match_score) || 0));
+
+            const reasons = Array.isArray(match.match_reasons)
+                ? match.match_reasons
+                : [];
+
+            const reasonHTML = reasons.length
+                ? reasons.map(reason => `
+                    <span class="match-reason">${escapeHTML(reason)}</span>
+                `).join("")
+                : `<span class="match-reason">Similar item details</span>`;
+
+            return `
+                <article class="match-card">
+                    ${matchImage}
+
+                    <div class="match-card-content">
+                        <div class="match-topline">
+                            <span class="match-type ${match.item_type === "lost" ? "lost" : "found"}">
+                                ${escapeHTML(match.item_type || "Item")} report
+                            </span>
+
+                            <span class="match-score">${score}% match</span>
+                        </div>
+
+                        <h5>${escapeHTML(match.title || "Untitled item")}</h5>
+
+                        <p>${escapeHTML(match.description || "No description provided.")}</p>
+
+                        <p><strong>Location:</strong> ${escapeHTML(match.location || "Not specified")}</p>
+
+                        <div class="match-reasons">
+                            ${reasonHTML}
+                        </div>
+
+                        <div class="match-note">
+                            This is an automatically identified possible match, not a confirmed match. Verify the item details before making arrangements.
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+    } catch (error) {
+        matchesContainer.innerHTML = `
+            <div class="matches-error">
+                ⚠️ Could not load possible matches.<br>
+                ${escapeHTML(error.message)}
+                <button onclick="loadMatches(${Number(reportId)})" style="margin-top:8px;padding:6px 10px;border:0;border-radius:6px;background:#e8efe8;color:#10251F;cursor:pointer;">
+                    Retry
+                </button>
+            </div>
+        `;
+
+        if (countElement) {
+            countElement.textContent = "Unavailable";
+        }
+    }
+}
+
+/* NOTIFICATION CENTRE */
+
+async function loadNotifications() {
+    const list = document.getElementById("notificationList");
+
+    try {
+        const response = await fetch(`${API_URL}/notifications`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load notifications.");
+        }
+
+        const data = await response.json();
+
+        notifications = Array.isArray(data.notifications)
+            ? data.notifications
+            : [];
+
+        const unreadCount = typeof data.unread_count === "number"
+            ? data.unread_count
+            : notifications.filter(notification => !notification.is_read).length;
+
+        updateNotificationCount(unreadCount);
+        renderNotifications();
+
+    } catch (error) {
+        if (list) {
+            list.innerHTML = `
+                <div class="notification-error">
+                    ⚠️ Could not load notifications.<br>
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+        }
+    }
+}
+
+function updateNotificationCount(count) {
+    const badge = document.getElementById("notificationCount");
+
+    if (!badge) return;
+
+    if (count > 0) {
+        badge.textContent = count > 99 ? "99+" : count;
+        badge.classList.remove("hidden");
+    } else {
+        badge.textContent = "0";
+        badge.classList.add("hidden");
+    }
+}
+
+function renderNotifications() {
+    const list = document.getElementById("notificationList");
+
+    if (!list) return;
+
+    if (notifications.length === 0) {
+        list.innerHTML = `
+            <div class="notification-empty">
+                <div style="font-size:32px;margin-bottom:10px;">🔔</div>
+                <strong>You're all caught up!</strong>
+                <p>No match notifications yet. We'll let you know when a possible match is found.</p>
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = notifications.map(notification => {
+        const matchedItem = notification.matched_item || {};
+        const title = matchedItem.title || "A possible match was found";
+        const type = matchedItem.item_type || "item";
+        const location = matchedItem.location || "Location unavailable";
+
+        const date = notification.created_at
+            ? new Date(notification.created_at).toLocaleString()
+            : "";
+
+        return `
+            <article class="notification-item ${notification.is_read ? "" : "unread"}">
+                <h4>✨ Possible match: ${escapeHTML(title)}</h4>
+
+                <p>
+                    A possible ${escapeHTML(type)} match was found near
+                    ${escapeHTML(location)}.
+                </p>
+
+                <small>${escapeHTML(date)}</small>
+
+                <div class="notification-item-actions">
+                    ${!notification.is_read ? `
+                        <button onclick="markNotificationRead(${Number(notification.id)})">
+                            Mark as read
+                        </button>
+                    ` : `
+                        <span style="font-size:11px;color:#8a968a;">✓ Read</span>
+                    `}
+
+                    <button onclick="window.location.href='discover.html'">
+                        Discover items
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+async function markNotificationRead(id) {
+    try {
+        const response = await fetch(`${API_URL}/notifications/${id}/read`, {
+            method: "PATCH",
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update notification.");
+        }
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function markAllNotificationsRead() {
+    const unread = notifications.filter(notification => !notification.is_read);
+
+    if (unread.length === 0) return;
+
+    try {
+        const response = await fetch(`${API_URL}/notifications/read-all`, {
+            method: "PATCH",
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update notifications.");
+        }
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* NOTIFICATION DROPDOWN */
+
+const notificationBell = document.getElementById("notificationBell");
+const notificationDropdown = document.getElementById("notificationDropdown");
+
+notificationBell.addEventListener("click", event => {
+    event.stopPropagation();
+
+    notificationDropdownOpen = !notificationDropdownOpen;
+
+    notificationDropdown.classList.toggle("show", notificationDropdownOpen);
+    notificationBell.setAttribute("aria-expanded", String(notificationDropdownOpen));
+
+    if (notificationDropdownOpen) {
+        loadNotifications();
+    }
+});
+
+document.getElementById("readAllButton").addEventListener("click", markAllNotificationsRead);
+
+document.addEventListener("click", event => {
+    if (!event.target.closest("#notificationWrapper")) {
+        notificationDropdownOpen = false;
+        notificationDropdown.classList.remove("show");
+        notificationBell.setAttribute("aria-expanded", "false");
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        notificationDropdownOpen = false;
+        notificationDropdown.classList.remove("show");
+        notificationBell.setAttribute("aria-expanded", "false");
+    }
+});
+
+/* GENERAL HELPERS */
+
+function getImageURL(imagePath) {
+    if (!imagePath) return "";
+
+    if (imagePath.startsWith("http")) return imagePath;
+
+    return `http://127.0.0.1:5000${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* REPORT STATUS */
+
+async function toggleReportStatus(id, newStatus) {
+    const actionText = newStatus === "resolved"
+        ? "mark this report as resolved"
+        : "mark this report as active";
+
+    if (!confirm(`Are you sure you want to ${actionText}?`)) return;
+
+    try {
+        const response = await fetch(`${API_URL}/items/${id}/status`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({ status: newStatus })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update report status.");
+        }
+
+        await loadMyReports();
+        alert(result.message || "Report status updated successfully!");
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* EDIT REPORT */
+
+function openEditModal(id) {
+    const report = allReports.find(item => Number(item.id) === id);
+
+    if (!report) return;
+
+    editingReportId = id;
+
+    document.getElementById("editType").value = report.item_type || "lost";
+    document.getElementById("editTitle").value = report.title || "";
+    document.getElementById("editDescription").value = report.description || "";
+    document.getElementById("editLocation").value = report.location || "";
+    document.getElementById("editContact").value = report.contact || "";
+    document.getElementById("editMessage").textContent = "";
+
+    document.getElementById("editModal").classList.add("show");
+}
+
+function closeEditModal() {
+    document.getElementById("editModal").classList.remove("show");
+    editingReportId = null;
+}
+
+document.getElementById("editForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (editingReportId === null) return;
+
+    const saveButton = document.getElementById("saveButton");
+    const message = document.getElementById("editMessage");
+
+    const updatedData = {
+        item_type: document.getElementById("editType").value,
+        title: document.getElementById("editTitle").value.trim(),
+        description: document.getElementById("editDescription").value.trim(),
+        location: document.getElementById("editLocation").value.trim(),
+        contact: document.getElementById("editContact").value.trim()
+    };
+
+    if (Object.values(updatedData).some(value => !value)) {
+        message.textContent = "Please fill in all fields.";
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const response = await fetch(`${API_URL}/items/${editingReportId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(updatedData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update report.");
+        }
+
+        closeEditModal();
+        await loadMyReports();
+        alert("Report updated successfully!");
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Changes";
+    }
+});
+
+/* DELETE REPORT */
+
+async function deleteReport(id) {
+    const confirmed = confirm("Are you sure you want to permanently delete this report?");
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`${API_URL}/items/${id}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not delete report.");
+        }
+
+        await loadMyReports();
+        alert("Report deleted successfully!");
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* REPORT FILTERS */
+
+document.querySelectorAll(".report-tabs button").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".report-tabs button").forEach(tab => {
+            tab.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        currentFilter = button.dataset.filter;
+        renderReports();
+    });
+});
+
+/* MODAL */
+
+document.getElementById("editModal").addEventListener("click", event => {
+    if (event.target.id === "editModal") {
+        closeEditModal();
+    }
+});
+
+/* START */
+
+loadMyReports();
+</script>
+
+</body>
+</html>
+

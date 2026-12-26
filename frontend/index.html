@@ -1,0 +1,882 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10251F">
+    <title>FINDORA — Find What's Lost</title>
+    <meta name="description" content="Findora helps reunite lost belongings with their owners.">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .my-reports-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #D6B982;
+            color: #10251F;
+            padding: 12px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: 0.25s;
+        }
+
+        .my-reports-nav-btn:hover {
+            background: #F3EFE5;
+            transform: translateY(-2px);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .logged-in-name {
+            color: #D9BC83;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* NOTIFICATION CENTRE */
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-bell {
+            position: relative;
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(214,185,130,0.3);
+            border-radius: 10px;
+            background: #1B352C;
+            color: #F3EFE5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .notification-bell:hover,
+        .notification-bell.active {
+            border-color: #D6B982;
+            background: #234237;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 20px;
+            background: #D66A55;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #10251F;
+        }
+
+        .notification-count.show {
+            display: flex;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 55px;
+            right: 0;
+            width: min(370px, calc(100vw - 30px));
+            max-height: 460px;
+            overflow-y: auto;
+            background: #1B352C;
+            border: 1px solid rgba(214,185,130,0.25);
+            border-radius: 15px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.4);
+            z-index: 1000;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-header {
+            position: sticky;
+            top: 0;
+            background: #1B352C;
+            padding: 17px;
+            border-bottom: 1px solid rgba(214,185,130,0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .notification-header h3 {
+            color: #F3EFE5;
+            font-size: 16px;
+        }
+
+        .mark-all-btn {
+            background: transparent;
+            border: none;
+            color: #D6B982;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-list {
+            padding: 10px;
+        }
+
+        .notification-card {
+            padding: 14px;
+            border-radius: 11px;
+            margin-bottom: 8px;
+            background: #234237;
+            border: 1px solid transparent;
+            color: #F3EFE5;
+        }
+
+        .notification-card.unread {
+            border-color: rgba(214,185,130,0.45);
+            background: rgba(214,185,130,0.08);
+        }
+
+        .notification-title {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .notification-description {
+            color: #A9B8AD;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-meta {
+            color: #A9B8AD;
+            font-size: 10px;
+            margin-top: 9px;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .notification-action {
+            border: 1px solid rgba(214,185,130,0.25);
+            background: transparent;
+            color: #D6B982;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-action.primary {
+            background: #D6B982;
+            color: #10251F;
+            border-color: #D6B982;
+        }
+
+        .notification-empty {
+            text-align: center;
+            padding: 30px 15px;
+            color: #A9B8AD;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .notification-empty span {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .notification-error {
+            color: #F0A08F;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+        }
+
+        @media(max-width: 700px) {
+            .nav-actions {
+                gap: 8px;
+            }
+
+            .logged-in-name {
+                width: 100%;
+                text-align: center;
+            }
+
+            .my-reports-nav-btn {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            .notification-dropdown {
+                right: -75px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">FIND<span>ORA.</span></a>
+
+        <div class="nav-links">
+            <a href="#how">How it works</a>
+            <a href="discover.html">Discover</a>
+            <a href="#about">About</a>
+        </div>
+
+        <div class="nav-actions" id="navActions">
+            <button class="login-btn" onclick="window.location.href='login.html'">
+                Log in
+            </button>
+            <button class="nav-cta" onclick="window.location.href='signup.html'">
+                Get started ↗
+            </button>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="hero">
+            <div class="hero-content">
+
+                <div class="eyebrow">
+                    <span class="live-dot"></span>
+                    INTELLIGENCE THAT RECONNECTS
+                </div>
+
+                <h1>
+                    Lost something?<br>
+                    <span>Let's find it.</span>
+                </h1>
+
+                <p class="hero-description">
+                    The things we lose deserve another chance.
+                    Findora helps bring lost belongings back to
+                    the people who miss them.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <button class="primary-btn"
+                        onclick="window.location.href='report.html?type=lost'">
+                        I lost something <span>↗</span>
+                    </button>
+
+                    <button class="secondary-btn"
+                        onclick="window.location.href='report.html?type=found'">
+                        I found something
+                    </button>
+
+                </div>
+
+                <div class="trust-line">
+                    <span>✦</span>
+                    Smart matching. Real connections. Less lost.
+                </div>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+
+                <div class="floating-card card-top">
+                    <span class="mini-icon">✦</span>
+                    <div>
+                        <strong>AI MATCH FOUND</strong>
+                        <small>A possible connection!</small>
+                    </div>
+                </div>
+
+                <div class="main-object">
+                    <div class="object-glow"></div>
+                    <div class="object-emoji">🎧</div>
+                    <div class="object-label">SOMETHING LOST?</div>
+                </div>
+
+                <div class="floating-card card-bottom">
+                    <div class="match-icon">✓</div>
+                    <div>
+                        <strong>Connection made</strong>
+                        <small>Every item has a story.</small>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="stats">
+            <div>
+                <strong>01</strong>
+                <span>One lost item</span>
+            </div>
+
+            <div>
+                <strong>AI</strong>
+                <span>Intelligent discovery</span>
+            </div>
+
+            <div>
+                <strong>∞</strong>
+                <span>Second chances</span>
+            </div>
+        </section>
+
+        <section class="how-section" id="how">
+
+            <div class="section-heading">
+                <span class="section-tag">SIMPLE BY DESIGN</span>
+
+                <h2>
+                    Three steps.
+                    <span>One reunion.</span>
+                </h2>
+
+                <p>
+                    Finding what matters shouldn't be complicated.
+                </p>
+            </div>
+
+            <div class="steps-grid">
+
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <div class="step-icon">📸</div>
+                    <h3>Share an item</h3>
+                    <p>
+                        Upload a photo and description of something
+                        you've lost or found.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <div class="step-icon">🧠</div>
+                    <h3>Let AI connect</h3>
+                    <p>
+                        Our planned intelligent matching system will
+                        help identify similar objects and descriptions.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <div class="step-icon">💚</div>
+                    <h3>Make a reunion</h3>
+                    <p>
+                        Review possible matches and connect
+                        with the item's owner.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="discover-section" id="discover">
+
+            <span class="section-tag">THE SEARCH STARTS HERE</span>
+
+            <h2>Something missing?</h2>
+
+            <p>
+                Your next reunion could be one search away.
+            </p>
+
+            <button class="primary-btn"
+                onclick="window.location.href='discover.html'">
+                Explore Findora ↗
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer id="about">
+        <a href="index.html" class="logo">FIND<span>ORA.</span></a>
+
+        <p>Find what's lost. Reconnect what matters.</p>
+
+        <span>© 2026 FINDORA. Made with purpose.</span>
+    </footer>
+
+    <script src="js/script.js"></script>
+
+    <script>
+        "use strict";
+
+        const API_URL = "http://127.0.0.1:5000";
+
+        let notifications = [];
+        let notificationDropdownOpen = false;
+        let notificationRefreshInterval = null;
+
+        async function updateNavigation() {
+            const nav = document.getElementById("navActions");
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/me`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.user) {
+                    localStorage.removeItem("findoraUser");
+
+                    if (notificationRefreshInterval) {
+                        clearInterval(notificationRefreshInterval);
+                    }
+
+                    nav.innerHTML = `
+                        <button class="login-btn"
+                            onclick="window.location.href='login.html'">
+                            Log in
+                        </button>
+
+                        <button class="nav-cta"
+                            onclick="window.location.href='signup.html'">
+                            Get started ↗
+                        </button>
+                    `;
+
+                    return;
+                }
+
+                const user = result.user;
+
+                localStorage.setItem("findoraUser", JSON.stringify(user));
+
+                nav.innerHTML = `
+                    <span class="logged-in-name">
+                        Hello, ${escapeHTML(user.name)}
+                    </span>
+
+                    <a href="discover.html" class="login-btn"
+                       style="text-decoration:none;">
+                        Dashboard ↗
+                    </a>
+
+                    <div class="notification-wrapper">
+                        <button
+                            class="notification-bell"
+                            id="notificationBell"
+                            aria-label="Notifications"
+                            aria-expanded="false"
+                            title="Notifications">
+                            🔔
+                            <span class="notification-count" id="notificationCount">0</span>
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-btn" id="markAllReadButton">
+                                    Mark all as read
+                                </button>
+                            </div>
+
+                            <div class="notification-list" id="notificationList">
+                                <div class="notification-empty">
+                                    Loading notifications...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="my-reports.html" class="my-reports-nav-btn">
+                        📋 My Reports
+                    </a>
+
+                    <button class="nav-cta" id="logoutButton">
+                        Log out ↗
+                    </button>
+                `;
+
+                document.getElementById("logoutButton")
+                    .addEventListener("click", logoutUser);
+
+                document.getElementById("notificationBell")
+                    .addEventListener("click", toggleNotifications);
+
+                document.getElementById("markAllReadButton")
+                    .addEventListener("click", markAllNotificationsRead);
+
+                document.getElementById("notificationList")
+                    .addEventListener("click", handleNotificationAction);
+
+                await loadNotifications();
+
+                if (notificationRefreshInterval) {
+                    clearInterval(notificationRefreshInterval);
+                }
+
+                notificationRefreshInterval = setInterval(() => {
+                    loadNotifications();
+                }, 30000);
+
+            } catch (error) {
+                console.log("Could not check login status:", error);
+
+                nav.innerHTML = `
+                    <button class="login-btn"
+                        onclick="window.location.href='login.html'">
+                        Log in
+                    </button>
+
+                    <button class="nav-cta"
+                        onclick="window.location.href='signup.html'">
+                        Get started ↗
+                    </button>
+                `;
+            }
+        }
+
+        /* NOTIFICATIONS */
+
+        async function loadNotifications() {
+            const list = document.getElementById("notificationList");
+
+            if (!list) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/notifications`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not load notifications.");
+                }
+
+                const data = await response.json();
+
+                notifications = Array.isArray(data.notifications)
+                    ? data.notifications
+                    : [];
+
+                const unreadCount = Number(
+                    data.unread_count ??
+                    notifications.filter(item => !item.is_read).length
+                );
+
+                updateNotificationCount(unreadCount);
+                displayNotifications();
+
+            } catch (error) {
+                console.error("Notification error:", error);
+
+                list.innerHTML = `
+                    <div class="notification-error">
+                        Unable to load notifications. Please try again.
+                    </div>
+                `;
+            }
+        }
+
+        function updateNotificationCount(count) {
+            const badge = document.getElementById("notificationCount");
+
+            if (!badge) return;
+
+            if (count > 0) {
+                badge.textContent = count > 99 ? "99+" : count;
+                badge.classList.add("show");
+            } else {
+                badge.textContent = "0";
+                badge.classList.remove("show");
+            }
+        }
+
+        function displayNotifications() {
+            const list = document.getElementById("notificationList");
+
+            if (!list) return;
+
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="notification-empty">
+                        <span>🔔</span>
+                        You're all caught up!<br>
+                        We'll show possible matches here.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = notifications.map(notification => {
+                const matchedItem =
+                    notification.matched_item ||
+                    notification.match ||
+                    notification.item ||
+                    {};
+
+                const title = matchedItem.title || "A possible match";
+                const location = matchedItem.location || "Location unavailable";
+                const type = matchedItem.item_type || "item";
+
+                const date = notification.created_at
+                    ? new Date(notification.created_at).toLocaleString()
+                    : "";
+
+                return `
+                    <article class="notification-card ${notification.is_read ? "" : "unread"}">
+
+                        <p class="notification-title">
+                            ✨ Possible match found!
+                        </p>
+
+                        <p class="notification-description">
+                            <strong>${escapeHTML(title)}</strong>
+                            (${escapeHTML(type)})<br>
+                            📍 ${escapeHTML(location)}<br>
+                            Your report: #${escapeHTML(notification.report_id ?? "—")}
+                        </p>
+
+                        <p class="notification-meta">
+                            ${escapeHTML(date)}
+                            ${notification.is_read ? " · Read" : " · Unread"}
+                        </p>
+
+                        <div class="notification-actions">
+                            <button
+                                class="notification-action primary"
+                                data-action="view"
+                                data-id="${Number(notification.id)}">
+                                View my reports
+                            </button>
+
+                            ${notification.is_read ? "" : `
+                                <button
+                                    class="notification-action"
+                                    data-action="read"
+                                    data-id="${Number(notification.id)}">
+                                    Mark as read
+                                </button>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById("notificationDropdown");
+            const bell = document.getElementById("notificationBell");
+
+            if (!dropdown || !bell) return;
+
+            notificationDropdownOpen = !notificationDropdownOpen;
+
+            dropdown.classList.toggle("show", notificationDropdownOpen);
+            bell.classList.toggle("active", notificationDropdownOpen);
+            bell.setAttribute("aria-expanded", String(notificationDropdownOpen));
+
+            if (notificationDropdownOpen) {
+                loadNotifications();
+            }
+        }
+
+        async function markNotificationRead(notificationId) {
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/notifications/${notificationId}/read`,
+                    {
+                        method: "PATCH",
+                        credentials: "include"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not update notification.");
+                }
+
+                await loadNotifications();
+
+            } catch (error) {
+                console.error(error);
+                alert("Could not update this notification. Please try again.");
+            }
+        }
+
+        async function markAllNotificationsRead() {
+            const button = document.getElementById("markAllReadButton");
+
+            if (!button) return;
+
+            button.disabled = true;
+            button.textContent = "Updating...";
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/notifications/read-all`,
+                    {
+                        method: "PATCH",
+                        credentials: "include"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not update notifications.");
+                }
+
+                await loadNotifications();
+
+            } catch (error) {
+                console.error(error);
+                alert("Could not update notifications. Please try again.");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Mark all as read";
+            }
+        }
+
+        async function handleNotificationAction(event) {
+            const button = event.target.closest("button[data-action]");
+
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const notificationId = Number(button.dataset.id);
+
+            if (!notificationId) return;
+
+            if (action === "read") {
+                await markNotificationRead(notificationId);
+            }
+
+            if (action === "view") {
+                const notification = notifications.find(
+                    item => Number(item.id) === notificationId
+                );
+
+                if (notification && !notification.is_read) {
+                    try {
+                        const response = await fetch(
+                            `${API_URL}/api/notifications/${notificationId}/read`,
+                            {
+                                method: "PATCH",
+                                credentials: "include"
+                            }
+                        );
+
+                        if (!response.ok) {
+                            throw new Error("Could not update notification.");
+                        }
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }
+
+                window.location.href = "my-reports.html";
+            }
+        }
+
+        /* ACCOUNT */
+
+        function escapeHTML(value) {
+            const element = document.createElement("div");
+            element.textContent = value ?? "";
+            return element.innerHTML;
+        }
+
+        async function logoutUser() {
+            const button = document.getElementById("logoutButton");
+
+            button.disabled = true;
+            button.textContent = "Logging out...";
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/logout`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Logout failed.");
+                }
+
+                localStorage.removeItem("findoraUser");
+
+                if (notificationRefreshInterval) {
+                    clearInterval(notificationRefreshInterval);
+                }
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                button.disabled = false;
+                button.textContent = "Log out ↗";
+
+                alert("Could not log out. Please try again.");
+            }
+        }
+
+        /* CLOSE DROPDOWN ON OUTSIDE CLICK */
+
+        document.addEventListener("click", event => {
+            const wrapper = document.querySelector(".notification-wrapper");
+
+            if (!wrapper || wrapper.contains(event.target)) return;
+
+            const dropdown = document.getElementById("notificationDropdown");
+            const bell = document.getElementById("notificationBell");
+
+            if (dropdown && bell) {
+                dropdown.classList.remove("show");
+                bell.classList.remove("active");
+                bell.setAttribute("aria-expanded", "false");
+                notificationDropdownOpen = false;
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                const dropdown = document.getElementById("notificationDropdown");
+                const bell = document.getElementById("notificationBell");
+
+                if (dropdown && bell) {
+                    dropdown.classList.remove("show");
+                    bell.classList.remove("active");
+                    bell.setAttribute("aria-expanded", "false");
+                    notificationDropdownOpen = false;
+                }
+            }
+        });
+
+        updateNavigation();
+    </script>
+
+</body>
+</html>
+

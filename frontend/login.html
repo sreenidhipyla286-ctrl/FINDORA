@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Findora</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f3ed;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            color: #183b30;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 620px;
+            background: #fffefa;
+            border-radius: 24px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            box-shadow: 0 20px 70px rgba(24, 59, 48, 0.10);
+        }
+
+        .visual {
+            background: #183b30;
+            color: #f4e8c8;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual::after {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border: 1px solid rgba(244,232,200,.2);
+            border-radius: 50%;
+            right: -120px;
+            bottom: -100px;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            letter-spacing: 2px;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .visual-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 43px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .visual-content p {
+            color: #d5dfd4;
+            line-height: 1.8;
+            max-width: 350px;
+        }
+
+        .visual-bottom {
+            color: #c7d2c6;
+            font-size: 13px;
+        }
+
+        .form-section {
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #78847b;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .field {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dfe4dc;
+            border-radius: 9px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: #376b53;
+            box-shadow: 0 0 0 3px rgba(55,107,83,.09);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            background: #214b3a;
+            color: white;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: #163729;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 17px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            display: block;
+            background: #e6f3e9;
+            color: #245b36;
+        }
+
+        .message.error {
+            display: block;
+            background: #fcebea;
+            color: #a52d2d;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 24px;
+            color: #78847b;
+            font-size: 13px;
+        }
+
+        .signup-link a {
+            color: #214b3a;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media(max-width: 750px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .visual {
+                min-height: 240px;
+                padding: 30px;
+            }
+
+            .visual-content h1 {
+                font-size: 30px;
+                margin-top: 35px;
+            }
+
+            .visual-bottom {
+                display: none;
+            }
+
+            .form-section {
+                padding: 40px 28px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            body {
+                padding: 12px;
+            }
+
+            .form-section {
+                padding: 32px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <section class="visual">
+        <div class="brand">FINDORA.</div>
+
+        <div class="visual-content">
+            <h1>Welcome back to a community that cares.</h1>
+            <p>
+                Sign in to report lost belongings,
+                discover found items and help reunite
+                people with what matters to them.
+            </p>
+        </div>
+
+        <div class="visual-bottom">
+            FIND IT. RETURN IT. RECONNECT.
+        </div>
+    </section>
+
+    <section class="form-section">
+
+        <h2>Welcome back</h2>
+        <p class="subtitle">Log in to continue your Findora journey.</p>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="loginButton">
+                Log in →
+            </button>
+
+            <div class="message" id="message"></div>
+
+        </form>
+
+        <p class="signup-link">
+            Don't have an account?
+            <a href="signup.html">Create account</a>
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:5000";
+
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+        message.className = "message";
+        message.style.display = "none";
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Login failed.");
+            }
+
+            localStorage.setItem("findoraUser", JSON.stringify(result.user));
+
+            message.textContent = "Login successful! Welcome back. Redirecting...";
+            message.className = "message success";
+
+            setTimeout(function() {
+                window.location.href = "discover.html";
+            }, 1000);
+
+        } catch (error) {
+            message.textContent = error.message || "Could not connect to the server.";
+            message.className = "message error";
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = "Log in →";
+        }
+    });
+</script>
+
+</body>
+</html>
